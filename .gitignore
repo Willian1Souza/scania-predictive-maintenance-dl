@@ -1,4 +1,4 @@
-﻿*.npz
+*.npz
 !models/scaler_params.npz
 __pycache__/
 *.py[cod]
