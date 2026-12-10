@@ -230,8 +230,8 @@ A análise exploratória foi executada localmente utilizando Python 3.11.2 e as 
 Para reproduzir as análises:
 
 ```bash
-python verificar_dataset.py
-python analise_exploratoria.py
+python src/verificar_dataset.py
+python src/analise_exploratoria.py
 ```
 
 Os gráficos e tabelas são armazenados no diretório `resultados/eda`.

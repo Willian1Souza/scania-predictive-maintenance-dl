@@ -16,9 +16,11 @@ SEED = 42
 np.random.seed(SEED)
 tf.random.set_seed(SEED)
 
-RAIZ = Path(__file__).resolve().parent
+RAIZ = Path(__file__).resolve().parents[1]
 DATA = RAIZ / "data"
+MODELS = RAIZ / "models"
 RESULTADOS = RAIZ / "resultados" / "otimizacao_dl"
+MODELS.mkdir(parents=True, exist_ok=True)
 RESULTADOS.mkdir(parents=True, exist_ok=True)
 
 CUSTO = np.array([
@@ -230,7 +232,7 @@ print(melhor_res["cm"])
 print("\nRelatorio de Classificacao:")
 print(classification_report(y_val, melhor_res["y_pred"], digits=4, zero_division=0))
 
-melhor_modelo.save(RESULTADOS / "melhor_modelo_scania.keras")
+melhor_modelo.save(MODELS / "melhor_modelo_scania.keras")
 
 # =====================================================================
 # 4. EXPLICABILIDADE (XAI): IMPORTANCIA DE SENSORES E JANELA TEMPORAL

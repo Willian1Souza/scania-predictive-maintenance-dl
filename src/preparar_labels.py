@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 
 t0 = time.time()
-pasta_data = Path(__file__).resolve().parent / "data"
+RAIZ = Path(__file__).resolve().parents[1]
+pasta_data = RAIZ / "data"
 
 # 1. Conferir distribuição das classes na validação
 val_labels = pd.read_csv(pasta_data / "validation_labels.csv")
@@ -77,7 +78,7 @@ for idx, vid in enumerate(train_ids):
 val_labels_indexed = val_labels.set_index("vehicle_id")
 y_val = val_labels_indexed.loc[val_ids, "class_label"].to_numpy(dtype=np.int64)
 
-arquivo_saida = Path(__file__).resolve().parent / "scania_processado.npz"
+arquivo_saida = pasta_data / "scania_processado.npz"
 np.savez_compressed(
     arquivo_saida,
     X_train=X_train_3d,

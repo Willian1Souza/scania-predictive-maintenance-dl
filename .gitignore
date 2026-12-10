@@ -1,7 +1,6 @@
-﻿data/
-*.csv
-*.npz
-*.keras
+﻿*.npz
+!models/scaler_params.npz
 __pycache__/
+*.py[cod]
 .venv/
 .ipynb_checkpoints/

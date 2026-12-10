@@ -9,9 +9,13 @@ from sklearn.metrics import classification_report, confusion_matrix
 import tensorflow as tf
 
 t0 = time.time()
-pasta_atual = Path(__file__).resolve().parent
-arquivo_scaler = pasta_atual / "scaler_params.npz"
-dados = np.load(pasta_atual / "scania_processado.npz")
+RAIZ = Path(__file__).resolve().parents[1]
+pasta_modelos = RAIZ / "models"
+pasta_resultados = RAIZ / "resultados" / "otimizacao_dl"
+pasta_modelos.mkdir(parents=True, exist_ok=True)
+pasta_resultados.mkdir(parents=True, exist_ok=True)
+arquivo_scaler = pasta_modelos / "scaler_params.npz"
+dados = np.load(RAIZ / "data" / "scania_processado.npz")
 
 X_val = dados["X_val"]
 y_val = dados["y_val"]
@@ -34,7 +38,7 @@ else:
 X_val_norm = ((X_val.reshape(-1, n_features) - mean_) / scale_).reshape(n_val, seq_len, n_features)
 
 # 2. Carregar modelo treinado e prever probabilidades
-model = tf.keras.models.load_model(pasta_atual / "modelo_scania_cnn_gru.keras")
+model = tf.keras.models.load_model(pasta_modelos / "modelo_scania_cnn_gru.keras")
 y_pred_probs = model.predict(X_val_norm, verbose=0)
 
 # Matriz de Custos Oficial Scania (linhas = real, colunas = predito)
@@ -92,6 +96,6 @@ for ax, cm, titulo in zip(
             ax.text(j, i, str(cm[i, j]), ha="center", va="center", color=cor, fontsize=9)
 
 plt.tight_layout()
-caminho_grafico = pasta_atual / "comparacao_matriz_custo.png"
+caminho_grafico = pasta_resultados / "comparacao_matriz_custo.png"
 plt.savefig(caminho_grafico, dpi=300)
 print(f"\nGráfico salvo em: {caminho_grafico.name} (Tempo total: {time.time() - t0:.1f}s)")

@@ -2,7 +2,7 @@
 from pathlib import Path
 import pandas as pd
 
-PASTA_PROJETO = Path(__file__).resolve().parent
+PASTA_PROJETO = Path(__file__).resolve().parents[1]
 PASTA_DATA = PASTA_PROJETO / "data"
 
 ARQUIVOS = {

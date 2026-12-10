@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
-PASTA_PROJETO = Path(__file__).resolve().parent
+PASTA_PROJETO = Path(__file__).resolve().parents[1]
 PASTA_DATA = PASTA_PROJETO / "data"
 PASTA_RESULTADOS = PASTA_PROJETO / "resultados" / "eda"
 

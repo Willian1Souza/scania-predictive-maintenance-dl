@@ -8,8 +8,12 @@ from sklearn.metrics import classification_report, confusion_matrix
 import tensorflow as tf
 from tensorflow.keras import layers, models, callbacks
 
-pasta_atual = Path(__file__).resolve().parent
-dados = np.load(pasta_atual / "scania_processado.npz")
+RAIZ = Path(__file__).resolve().parents[1]
+pasta_modelos = RAIZ / "models"
+pasta_resultados = RAIZ / "resultados" / "otimizacao_dl"
+pasta_modelos.mkdir(parents=True, exist_ok=True)
+pasta_resultados.mkdir(parents=True, exist_ok=True)
+dados = np.load(RAIZ / "data" / "scania_processado.npz")
 
 X_train = dados["X_train"]
 y_train = dados["y_train"]
@@ -134,6 +138,6 @@ ax2.set_xlabel("Época")
 ax2.legend()
 
 plt.tight_layout()
-plt.savefig(pasta_atual / "curvas_aprendizado_final.png", dpi=300)
-model.save(pasta_atual / "modelo_final_scania.keras")
+plt.savefig(pasta_resultados / "curvas_aprendizado_final.png", dpi=300)
+model.save(pasta_modelos / "modelo_final_scania.keras")
 print("\nGráfico 'curvas_aprendizado_final.png' e modelo final salvos com sucesso!")

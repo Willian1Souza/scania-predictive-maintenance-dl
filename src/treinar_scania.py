@@ -11,8 +11,10 @@ import tensorflow as tf
 from tensorflow.keras import layers, models, callbacks
 
 # 1. Carregar os tensores 3D processados
-pasta_atual = Path(__file__).resolve().parent
-dados = np.load(pasta_atual / "scania_processado.npz")
+RAIZ = Path(__file__).resolve().parents[1]
+pasta_modelos = RAIZ / "models"
+pasta_modelos.mkdir(parents=True, exist_ok=True)
+dados = np.load(RAIZ / "data" / "scania_processado.npz")
 
 X_train = dados["X_train"]
 y_train = dados["y_train"]
@@ -125,4 +127,4 @@ custo_total = np.sum(cm * cost_matrix)
 print(f"\nCusto Total de Manutenção na Validação (Métrica Oficial Scania): {custo_total}")
 
 # Salvar o modelo treinado
-model.save(pasta_atual / "modelo_scania_cnn_gru.keras")
+model.save(pasta_modelos / "modelo_scania_cnn_gru.keras")

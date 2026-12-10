@@ -16,7 +16,7 @@ from sklearn.metrics import (
     classification_report
 )
 
-RAIZ = Path(__file__).resolve().parent
+RAIZ = Path(__file__).resolve().parents[1]
 DATA = RAIZ / "data"
 RESULTADOS = RAIZ / "resultados" / "baseline"
 
