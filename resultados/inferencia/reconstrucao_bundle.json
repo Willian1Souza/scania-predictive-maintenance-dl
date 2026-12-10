@@ -1,0 +1,101 @@
+{
+    "modelo": "CNN1D_BiGRU",
+    "modelo_sha256": "9588470d8f379d88d2548b85ecb0a70396c4de4e75dbf6c9324f3bf32f19f587",
+    "temperatura": 0.9625720786358674,
+    "custo_original": 36666,
+    "diferenca_custo": 0,
+    "validacao_completa": {
+        "veiculos": 5046,
+        "custo_scania": 36666,
+        "acuracia": 0.5949266745937376,
+        "f1_macro": 0.1603997348657919,
+        "recall_risco": 0.6838235294117647,
+        "recall_classe_4": 0.7236842105263158,
+        "taxa_falsos_positivos": 0.39979633401222,
+        "matriz_confusao": [
+            [
+                2947,
+                47,
+                95,
+                23,
+                1798
+            ],
+            [
+                8,
+                0,
+                0,
+                0,
+                8
+            ],
+            [
+                6,
+                0,
+                0,
+                0,
+                8
+            ],
+            [
+                8,
+                0,
+                0,
+                0,
+                22
+            ],
+            [
+                21,
+                0,
+                0,
+                0,
+                55
+            ]
+        ]
+    },
+    "validacao_segunda_metade": {
+        "veiculos": 2523,
+        "custo_scania": 18873,
+        "acuracia": 0.6064209274673008,
+        "f1_macro": 0.1598602179717997,
+        "recall_risco": 0.65625,
+        "recall_classe_4": 0.6060606060606061,
+        "taxa_falsos_positivos": 0.3859292395282635,
+        "matriz_confusao": [
+            [
+                1510,
+                25,
+                47,
+                13,
+                864
+            ],
+            [
+                2,
+                0,
+                0,
+                0,
+                3
+            ],
+            [
+                3,
+                0,
+                0,
+                0,
+                5
+            ],
+            [
+                4,
+                0,
+                0,
+                0,
+                14
+            ],
+            [
+                13,
+                0,
+                0,
+                0,
+                20
+            ]
+        ]
+    },
+    "teste_executado": false,
+    "observacao": "Reconstrucao do pipeline original. A segunda metade nao foi usada na calibracao, mas participou da validacao durante o treinamento. O tratamento original de censura foi preservado."
+}
