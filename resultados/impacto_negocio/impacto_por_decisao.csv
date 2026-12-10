@@ -1,0 +1,7 @@
+tipo_decisao,quantidade,custo_sem_ia,custo_com_ia,economia
+Verdadeiro negativo,2762,0.0,0.0,0.0
+Falso positivo,2141,0.0,21145.0,-21145.0
+Falso negativo,49,19700.0,19700.0,0.0
+Acerto de classe de risco,40,19900.0,0.0,19900.0
+Urgencia subestimada,1,500.0,300.0,200.0
+Urgencia superestimada,52,16000.0,412.0,15588.0

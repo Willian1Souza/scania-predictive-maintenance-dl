@@ -1,0 +1,4 @@
+cenario,fator_subestimacao,fator_superestimacao,custo_sem_ia,custo_com_ia,economia,reducao_percentual
+Pessimista,0.75,1.25,42075.0,41946.25,128.75,0.30600118835412954
+Realista,1.0,1.0,56100.0,41557.0,14543.0,25.923351158645275
+Otimista,1.25,0.75,70125.0,41167.75,28957.25,41.29376114081997
