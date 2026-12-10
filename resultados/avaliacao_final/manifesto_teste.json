@@ -1,0 +1,11 @@
+{
+    "inicio_utc": "2026-12-10T14:48:08.951031+00:00",
+    "git_commit": "67ec500b74c41da08bbf45ef5dbae6c71f9f7f92",
+    "modelo_sha256": "9588470d8f379d88d2548b85ecb0a70396c4de4e75dbf6c9324f3bf32f19f587",
+    "bundle_sha256": "dc5bc0f8e24d93470df873f290dfdbac830f7f5f2abc24a103ec7bb951d365de",
+    "script_inferencia_sha256": "8f162114a2dcd8993077c66746602f6772b385057f540945524460e00b793ba2",
+    "script_avaliacao_sha256": "cf47a36660b3ef413c5037074d2463709c0021e5ccf4506dff3d46d75e8e9861",
+    "status": "concluido",
+    "reajuste_permitido": false,
+    "fim_utc": "2026-12-10T14:48:16.629327+00:00"
+}

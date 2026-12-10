@@ -1,0 +1,2 @@
+total_veiculos,positivos_reais,negativos_reais,verdadeiros_positivos,verdadeiros_negativos,falsos_positivos,falsos_negativos,recall_risco,taxa_falsos_positivos,precisao_risco,acuracia_multiclasse,custo_total,custo_medio,custo_sem_ia,economia_total,suporte_recall
+5045,142,4903,93,2762,2141,49,0.6549295774647887,0.43667142565776057,0.04162936436884512,0.5554013875123885,41557.0,8.237264618434093,56100.0,14543.0,Suficiente

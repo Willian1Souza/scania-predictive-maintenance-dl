@@ -1,0 +1,167 @@
+{
+    "modelo": "CNN1D_BiGRU",
+    "conjunto": "teste_oficial",
+    "veiculos": 5045,
+    "modelo_retreinado": false,
+    "calibracao_reajustada": false,
+    "auditoria_separacao": {
+        "sobreposicao_treino_teste": 0,
+        "sobreposicao_validacao_teste": 0
+    },
+    "metricas_modelo": {
+        "veiculos": 5045,
+        "custo_scania": 41557,
+        "acuracia": 0.5554013875123885,
+        "f1_macro": 0.15706249890182425,
+        "recall_risco": 0.6549295774647887,
+        "recall_classe_4": 0.65,
+        "taxa_falsos_positivos": 0.43667142565776057,
+        "matriz_confusao": [
+            [
+                2762,
+                47,
+                53,
+                18,
+                2023
+            ],
+            [
+                7,
+                0,
+                0,
+                0,
+                19
+            ],
+            [
+                5,
+                0,
+                0,
+                0,
+                10
+            ],
+            [
+                17,
+                0,
+                0,
+                1,
+                23
+            ],
+            [
+                20,
+                0,
+                1,
+                0,
+                39
+            ]
+        ],
+        "precisao_macro": 0.21072969977864714,
+        "precisao_risco": 0.04162936436884512
+    },
+    "metricas_sem_ia": {
+        "veiculos": 5045,
+        "custo_scania": 56100,
+        "acuracia": 0.9718533201189297,
+        "f1_macro": 0.19714515480498593,
+        "recall_risco": 0.0,
+        "recall_classe_4": 0.0,
+        "taxa_falsos_positivos": 0.0,
+        "matriz_confusao": [
+            [
+                4903,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                26,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                15,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                41,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                60,
+                0,
+                0,
+                0,
+                0
+            ]
+        ]
+    },
+    "comparacao_operacional": {
+        "custo_sem_ia": 56100,
+        "custo_com_ia": 41557,
+        "economia_unidades_scania": 14543,
+        "reducao_percentual": 25.923351158645275,
+        "verdadeiros_positivos_risco": 93,
+        "verdadeiros_negativos_risco": 2762,
+        "falsos_positivos_risco": 2141,
+        "falsos_negativos_risco": 49
+    },
+    "relatorio_por_classe": {
+        "0": {
+            "precision": 0.9825684809676272,
+            "recall": 0.5633285743422395,
+            "f1-score": 0.7161005963183822,
+            "support": 4903.0
+        },
+        "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 26.0
+        },
+        "2": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 15.0
+        },
+        "3": {
+            "precision": 0.05263157894736842,
+            "recall": 0.024390243902439025,
+            "f1-score": 0.03333333333333333,
+            "support": 41.0
+        },
+        "4": {
+            "precision": 0.018448438978240302,
+            "recall": 0.65,
+            "f1-score": 0.035878564857405704,
+            "support": 60.0
+        },
+        "accuracy": 0.5554013875123885,
+        "macro avg": {
+            "precision": 0.21072969977864714,
+            "recall": 0.2475437636489357,
+            "f1-score": 0.15706249890182425,
+            "support": 5045.0
+        },
+        "weighted avg": {
+            "precision": 0.9555595764637884,
+            "recall": 0.5554013875123885,
+            "f1-score": 0.696642339803199,
+            "support": 5045.0
+        }
+    },
+    "observacoes": [
+        "Modelo e calibracao congelados antes do teste.",
+        "Custos expressos em unidades Scania, nao em reais.",
+        "O tratamento original dos rotulos censurados foi preservado.",
+        "A estrategia sem IA representa prever sempre a classe zero.",
+        "Os resultados nao devem orientar novos ajustes no modelo."
+    ]
+}
