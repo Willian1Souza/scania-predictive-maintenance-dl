@@ -1,5 +1,5 @@
 Modelo,Custo Scania,F1 Macro,Recall Risco (>0),Recall Classe 4,Taxa Falsos Positivos
-1D-CNN + BiGRU (Bruto + Custo),43909,0.0641,0.9485,0.9737,0.8328
-1D-CNN + BiGRU (Calibrado T=0.96 + Custo),43327,0.1685,0.5368,0.5395,0.3544
-ResNet1D + Self-Attention (Bruto + Custo),42859,0.0745,0.9412,0.9605,0.7969
-ResNet1D + Self-Attention (Calibrado T=1.00 + Custo),35561,0.1566,0.7353,0.7632,0.4234
+1D-CNN + BiGRU (Bruto + Custo),43471,0.0615,0.9706,0.9737,0.8415
+1D-CNN + BiGRU (Calibrado T=0.96 + Custo),36666,0.1604,0.6838,0.7237,0.3998
+ResNet1D + Self-Attention (Bruto + Custo),45899,0.0404,0.9853,0.9868,0.9071
+ResNet1D + Self-Attention (Calibrado T=0.91 + Custo),37807,0.1342,0.8015,0.8289,0.5523

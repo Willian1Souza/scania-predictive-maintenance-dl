@@ -132,16 +132,17 @@ Essa característica deverá ser considerada durante a construção dos rótulos
 
 ### 7.3 Valores ausentes
 
-Os resultados indicaram percentuais inferiores a 1% de valores ausentes por atributo nos conjuntos analisados.
+Os valores ausentes são concentrados em alguns sensores; a média calculada sobre os atributos operacionais foi de aproximadamente 30% nos dois conjuntos.
 
 | Grupo de atributos | Treinamento | Validação |
 |---|---:|---:|
-| 291 | 0,8578% | 0,8077% |
-| 459 | 0,7442% | 0,7119% |
+| Média dos atributos operacionais | 30,09% | 29,29% |
+| Sensores `291_0` a `291_10` | 85,78% | 80,77% |
+| Sensores `459_*` com maior ausência | 74,42% | 71,19% |
 
 ![Valores ausentes](../resultados/eda/03_valores_ausentes.png)
 
-A ausência de valores deverá ser tratada considerando a estrutura temporal das leituras e a separação entre os veículos.
+A preparação preenche lacunas temporais por veículo com *Forward Fill* e valores iniciais remanescentes com zero. A alta proporção em sensores específicos deve ser considerada ao interpretar seus sinais e a importância calculada pelos modelos.
 
 ### 7.4 Evolução temporal
 
@@ -181,19 +182,28 @@ A ausência de sobreposição de veículos entre treinamento e validação reduz
 
 A separação envolvendo o conjunto de teste e outros mecanismos de vazamento ainda deverão ser verificados.
 
-## 9. Estratégia de preparação dos dados
+## 9. Preparação dos dados executada
 
-Com base nos resultados da análise exploratória, serão avaliadas as seguintes estratégias:
+`src/preparar_labels.py` seleciona as últimas 15 leituras de cada veículo, preserva a ordem do arquivo, aplica *Forward Fill* dentro de cada veículo e preenche valores iniciais ainda ausentes com zero. O resultado é gravado em `data/scania_processado.npz`; os tensores de sensores têm tipo `float32`.
 
-- Ordenação das leituras por veículo e passo temporal.
-- Tratamento dos valores ausentes.
-- Normalização utilizando parâmetros obtidos exclusivamente no treinamento.
-- Engenharia de atributos temporais.
-- Construção de sequências operacionais.
-- Tratamento do desbalanceamento das classes.
-- Preservação da separação oficial entre treinamento, validação e teste.
+| Tensor | Dimensão |
+|---|---:|
+| `X_train` | `(23.550, 15, 105)` |
+| `y_train` | `(23.550,)` |
+| `X_val` | `(5.046, 15, 105)` |
+| `y_val` | `(5.046,)` |
 
-A adequação dessas estratégias deverá ser confirmada experimentalmente.
+Distribuição dos rótulos gerados/validados:
+
+| Classe | Treinamento | Validação |
+|---|---:|---:|
+| 0 | 21.288 | 4.910 |
+| 1 | 31 | 16 |
+| 2 | 70 | 14 |
+| 3 | 167 | 30 |
+| 4 | 1.994 | 76 |
+
+Os tensores foram verificados como finitos após a imputação. As redes recebem as sequências; o baseline logístico utiliza o último passo das mesmas janelas e os mesmos rótulos. A normalização é ajustada somente com dados de treinamento e seus parâmetros são salvos em `models/scaler_params.npz` e `models/scaler_params_final.npz`.
 
 ## 10. Limitações conhecidas
 
@@ -209,32 +219,43 @@ A adequação dessas estratégias deverá ser confirmada experimentalmente.
 
 O modelo desenvolvido constitui um protótipo acadêmico de apoio à manutenção preditiva, não substituindo avaliações técnicas realizadas por profissionais especializados.
 
-## 11. Métricas propostas
+## 11. Resultados experimentais na validação
 
-O desempenho dos modelos será avaliado considerando:
+O custo é calculado com a matriz de custos Scania; as demais métricas são apresentadas para contextualizar os falsos alarmes e as falhas detectadas.
 
-- Custo Scania.
-- Recall por classe.
-- Precision por classe.
-- F1-Score macro.
-- Matriz de confusão.
-- Taxa de falsos positivos.
-- Acurácia como métrica complementar.
+| Modelo | Custo Scania | F1 macro | Recall risco | Recall classe 4 | Falsos alarmes |
+|---|---:|---:|---:|---:|---:|
+| Regressão logística | 49.637 | 0,1746 | 42,65% | 30,26% | 31,04% |
+| CNN-GRU (argmax) | 54.954 | 0,2094 | 5,15% | 7,89% | 1,96% |
+| CNN-GRU + deltas (decisão sensível a custo) | 42.358 | 0,1364 | 70,59% | 73,68% | 52,44% |
+| CNN-BiGRU (calibrado + custo) | **36.666** | 0,1604 | 68,38% | 72,37% | 39,98% |
+| ResNet1D + Self-Attention (calibrado + custo) | 37.807 | 0,1342 | 80,15% | 82,89% | 55,23% |
 
-O Custo Scania será utilizado como principal indicador de avaliação, considerando as diferentes penalidades associadas aos erros de classificação.
+O menor custo observado foi da CNN-BiGRU calibrada. O modelo ainda gera falsos alarmes em 39,98% dos veículos da classe 0. A decisão sensível a custo da CNN-GRU simples marcou quase todos os veículos como críticos, reduzindo pouco o custo em relação ao baseline sempre classe 4; por isso, custo deve ser interpretado junto às outras métricas. A acurácia isolada é inadequada devido ao desbalanceamento.
+
+O pipeline avançado estima calibração com rótulos da validação e treina com *early stopping* também monitorado na validação. Os resultados são de desenvolvimento e não uma estimativa independente de generalização. O conteúdo do conjunto de teste permaneceu reservado.
+
+O comparativo completo está em `resultados/comparativo_modelos.csv`; curvas de aprendizado, matriz de custo, XAI e auditoria por especificação estão em `resultados/otimizacao_dl/`.
 
 ## 12. Reprodutibilidade
 
-A análise exploratória foi executada localmente utilizando Python 3.11.2 e as bibliotecas registradas no arquivo `requirements.txt`.
+A preparação e os experimentos foram executados localmente utilizando Python 3.12.10 e as bibliotecas registradas no arquivo `requirements.txt`.
 
 Para reproduzir as análises:
 
 ```bash
 python src/verificar_dataset.py
 python src/analise_exploratoria.py
+python src/preparar_labels.py
+python src/baseline.py
+python src/treinar_scania.py
+python src/otimizar_custo.py
+python src/modelo_final_scania.py
+python src/pipeline_avancado_scania.py
+python src/consolidar_resultados.py
 ```
 
-Os gráficos e tabelas são armazenados no diretório `resultados/eda`.
+Os tensores preparados são salvos em `data/scania_processado.npz`; gráficos e tabelas são armazenados em `resultados/`.
 
 O conjunto de teste deverá permanecer reservado para a avaliação definitiva do modelo selecionado.
 
@@ -253,4 +274,4 @@ KHARAZIAN, Z. et al. SCANIA Component X dataset: a real-world multivariate time 
 DOI:
 https://doi.org/10.1038/s41597-025-04802-6
 
-Resultados experimentais: análise exploratória realizada pelo Grupo 5, UC13, SENAC Mato Grosso, em 04/12/2026.
+Resultados experimentais: análise exploratória e experimentos realizados pelo Grupo 5, UC13, SENAC Mato Grosso, em 09/12/2026.

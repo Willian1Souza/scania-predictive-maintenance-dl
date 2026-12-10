@@ -31,120 +31,6 @@ CUSTO = np.array([
     [500, 400, 300, 200, 0]
 ])
 
-COLUNAS = pd.read_csv(
-    DATA / "train_operational_readouts.csv",
-    nrows=0
-).columns.tolist()
-
-ATRIBUTOS = [
-    c for c in COLUNAS
-    if c not in ["vehicle_id", "time_step"]
-]
-
-TIPOS = {
-    c: "float32" for c in ATRIBUTOS
-}
-
-
-def preparar_treinamento():
-    tte = pd.read_csv(
-        DATA / "train_tte.csv"
-    ).set_index("vehicle_id")
-
-    partes = []
-
-    for bloco in pd.read_csv(
-        DATA / "train_operational_readouts.csv",
-        chunksize=50000,
-        dtype=TIPOS
-    ):
-        fim = bloco["vehicle_id"].map(
-            tte["length_of_study_time_step"]
-        )
-
-        reparo = bloco["vehicle_id"].map(
-            tte["in_study_repair"]
-        )
-
-        restante = fim - bloco["time_step"]
-
-        valido = (
-            restante.ge(0)
-            & (
-                reparo.eq(1)
-                | (reparo.eq(0) & restante.gt(48))
-            )
-        )
-
-        bloco["class_label"] = np.select(
-            [
-                reparo.eq(1) & restante.le(6),
-                reparo.eq(1) & restante.le(12),
-                reparo.eq(1) & restante.le(24),
-                reparo.eq(1) & restante.le(48)
-            ],
-            [4, 3, 2, 1],
-            default=0
-        )
-
-        bloco = bloco.loc[valido]
-
-        partes.append(
-            bloco.sort_values("time_step")
-            .groupby(
-                ["vehicle_id", "class_label"],
-                sort=False
-            )
-            .tail(1)
-        )
-
-    treino = pd.concat(partes, ignore_index=True)
-
-    treino = (
-        treino.sort_values("time_step")
-        .groupby(
-            ["vehicle_id", "class_label"],
-            sort=False
-        )
-        .tail(1)
-    )
-
-    return treino
-
-
-def preparar_validacao():
-    partes = []
-
-    for bloco in pd.read_csv(
-        DATA / "validation_operational_readouts.csv",
-        chunksize=50000,
-        dtype=TIPOS
-    ):
-        partes.append(
-            bloco.sort_values("time_step")
-            .groupby("vehicle_id", sort=False)
-            .tail(1)
-        )
-
-    validacao = pd.concat(partes, ignore_index=True)
-
-    validacao = (
-        validacao.sort_values("time_step")
-        .groupby("vehicle_id", sort=False)
-        .tail(1)
-    )
-
-    labels = pd.read_csv(
-        DATA / "validation_labels.csv"
-    )
-
-    return validacao.merge(
-        labels,
-        on="vehicle_id",
-        validate="one_to_one"
-    )
-
-
 def avaliar(nome, y_real, y_pred):
     matriz = confusion_matrix(
         y_real, y_pred, labels=CLASSES
@@ -191,30 +77,35 @@ def main():
     print("SCANIA COMPONENT X - BASELINE")
     print("=" * 65)
 
-    print("\nPreparando dados de treinamento...")
-    treino = preparar_treinamento()
+    arquivo_dados = DATA / "scania_processado.npz"
+    if not arquivo_dados.is_file():
+        raise FileNotFoundError(
+            "Execute src/preparar_labels.py antes do baseline."
+        )
+
+    with np.load(arquivo_dados) as dados:
+        X_train = dados["X_train"][:, -1, :]
+        y_train = dados["y_train"]
+        X_val = dados["X_val"][:, -1, :]
+        y_val = dados["y_val"]
+
+    if len(X_train) != len(y_train) or len(X_val) != len(y_val):
+        raise ValueError("As quantidades de amostras e rótulos não correspondem.")
+
+    if set(np.unique(y_train)) - set(CLASSES):
+        raise ValueError("O treinamento contém rótulos fora das classes esperadas.")
 
     print("\nDistribuição das classes de treinamento:")
-    print(treino["class_label"].value_counts().sort_index())
+    print(pd.Series(y_train).value_counts().sort_index())
 
-    print("\nPreparando dados de validação...")
-    validacao = preparar_validacao()
-
-    assert not set(treino["vehicle_id"]) & set(
-        validacao["vehicle_id"]
-    )
-
-    X_train = treino[ATRIBUTOS]
-    y_train = treino["class_label"].to_numpy()
-
-    X_val = validacao[ATRIBUTOS]
-    y_val = validacao["class_label"].to_numpy()
+    print("\nDistribuição das classes de validação:")
+    print(pd.Series(y_val).value_counts().sort_index())
 
     modelo = Pipeline([
         ("imputacao", SimpleImputer(strategy="median")),
         ("normalizacao", StandardScaler()),
         ("classificador", LogisticRegression(
-            max_iter=300,
+            max_iter=1000,
             random_state=SEED
         ))
     ])
