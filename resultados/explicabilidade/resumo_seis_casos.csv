@@ -1,0 +1,7 @@
+caso,vehicle_id,classe_real,classe_prevista,acerto,alternativa_original,margem_original,custo_real,total_candidatos,atributos_testados,atributos_que_mudaram_decisao
+Acerto 1 - Operacao normal,7,0,0,True,4,1.7985186331433098,0.0,2762,106,2
+Acerto 2 - Alerta avancado,29318,3,3,True,4,0.030568391308545273,0.0,1,106,53
+Acerto 3 - Maior urgencia,1673,4,4,True,3,2.626606680483034,0.0,39,106,0
+Erro 1 - Falso alarme,1,0,4,False,3,7.064056944983157,10.0,2023,106,0
+Erro 2 - Risco nao detectado,1502,4,0,False,4,4.361769175940353,500.0,20,106,0
+Erro 3 - Urgencia superestimada,4448,2,4,False,0,0.39128640477956367,8.0,10,106,30
