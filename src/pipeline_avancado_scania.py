@@ -145,7 +145,8 @@ def construir_resnet_attention(input_shape):
 def calibrar_probabilidades(probs_val, y_tr, y_v):
     # Corrige o deslocamento de prior entre treino (8.5% C4) e operacao real (~1.5% C4)
     prior_treino = np.bincount(y_tr, minlength=5) / len(y_tr)
-    # Divide metade da validacao para estimar prior/temperatura e aplica na outra metade (sem leakage)
+    # Estima prior e temperatura na primeira metade e aplica ao conjunto de validação.
+    # As métricas calibradas são, portanto, ajustadas à validação, não um teste independente.
     meio = len(y_v) // 2
     prior_est = (np.bincount(y_v[:meio], minlength=5) + 1.0) / (meio + 5.0)
     razao_prior = prior_est / np.clip(prior_treino, 1e-6, 1.0)

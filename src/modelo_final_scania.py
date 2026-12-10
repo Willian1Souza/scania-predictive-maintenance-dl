@@ -36,7 +36,7 @@ X_val_eng = adicionar_deltas_temporais(X_val)
 n_train, seq_len, n_features = X_train_eng.shape
 n_val = X_val_eng.shape[0]
 
-# Normalização robusta (usando mediana e IQR para não sofrer com outliers de contadores)
+# Normalização por média e desvio padrão, ajustada somente no treino.
 X_train_2d = X_train_eng.reshape(-1, n_features)
 mean_ = X_train_2d.mean(axis=0)
 std_ = X_train_2d.std(axis=0)
@@ -81,7 +81,7 @@ reduce_lr = callbacks.ReduceLROnPlateau(
     monitor="val_loss", factor=0.5, patience=2, min_lr=1e-5
 )
 
-print("\n--- Treinando Rede Neural Calibrada (210 features temporais) ---")
+print("\n--- Treinando Rede Neural com Deltas (210 features temporais) ---")
 history = model.fit(
     X_train_norm,
     y_train,
@@ -93,7 +93,7 @@ history = model.fit(
 )
 
 # =====================================================================
-# 3. AVALIAÇÃO COM PROBABILIDADES CALIBRADAS + MATRIZ DE CUSTO
+# 3. AVALIAÇÃO SENSÍVEL A CUSTO
 # =====================================================================
 y_pred_probs = model.predict(X_val_norm, verbose=0)
 
@@ -113,8 +113,7 @@ cm_final = confusion_matrix(y_val, y_pred_final)
 custo_final = np.sum(cm_final * cost_matrix)
 
 print("\n" + "=" * 65)
-print(f"CUSTO INICIAL (Modelo 1):                 52,053")
-print(f"CUSTO FINAL (Engenharia + Calibração):    {custo_final:,}")
+print(f"CUSTO FINAL (Engenharia + Decisão a Custo): {custo_final:,}")
 print("=" * 65)
 
 print("\n--- Relatório de Classificação Final ---")
@@ -139,5 +138,10 @@ ax2.legend()
 
 plt.tight_layout()
 plt.savefig(pasta_resultados / "curvas_aprendizado_final.png", dpi=300)
+np.savez(
+    pasta_modelos / "scaler_params_final.npz",
+    mean_=mean_,
+    scale_=std_,
+)
 model.save(pasta_modelos / "modelo_final_scania.keras")
-print("\nGráfico 'curvas_aprendizado_final.png' e modelo final salvos com sucesso!")
+print("\nCurva de aprendizado, scaler e modelo final salvos com sucesso!")
